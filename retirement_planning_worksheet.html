@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Retirement Planning Worksheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.5.0/chart.umd.min.js"></script>
+<style>
+  :root{
+    --ink:#0B2027;
+    --ink-2:#143038;
+    --ink-3:#1B3E47;
+    --parchment:#F5EEDD;
+    --parchment-2:#ECE2C7;
+    --line:#D8CBA0;
+    --charcoal:#211D1A;
+    --gold:#C49A3C;
+    --gold-soft:#E4C77A;
+    --sage:#4F7A55;
+    --sage-bg:#E4EEE1;
+    --sage-line:#9CBE9A;
+    --rust:#A8523A;
+    --rust-bg:#F3E1D8;
+    --rust-line:#D7A793;
+    --muted:#6B6354;
+    --shadow: 0 10px 30px rgba(11,32,39,0.18);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--ink);
+    font-family:'Inter',sans-serif;
+    color:var(--charcoal);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{
+    display:flex;
+    flex-direction:column;
+    min-height:100vh;
+  }
+
+  /* ---------- Topbar ---------- */
+  .topbar{
+    background:linear-gradient(180deg,var(--ink-2),var(--ink));
+    padding:22px 32px 18px;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    flex-wrap:wrap;
+    gap:16px;
+    border-bottom:1px solid rgba(196,154,60,0.35);
+  }
+  .brand-eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--gold-soft);
+    display:block;
+    margin-bottom:6px;
+  }
+  .topbar h1{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:clamp(22px,3vw,32px);
+    color:var(--parchment);
+    margin:0;
+    letter-spacing:0.01em;
+  }
+  .participant{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+    min-width:220px;
+  }
+  .participant label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10px;
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    color:var(--gold-soft);
+  }
+  .participant input{
+    background:rgba(245,238,221,0.08);
+    border:1px solid rgba(196,154,60,0.45);
+    border-radius:6px;
+    color:var(--parchment);
+    padding:8px 10px;
+    font-family:'Fraunces',serif;
+    font-size:16px;
+  }
+  .participant input:focus{outline:2px solid var(--gold-soft);}
+
+  /* ---------- Main content ---------- */
+  main.content{
+    flex:1;
+    padding:28px 32px 40px;
+    max-width:1180px;
+    width:100%;
+    margin:0 auto;
+  }
+  .tab-panel{display:none;}
+  .tab-panel.active{display:block; animation:fadeIn .25s ease;}
+  @keyframes fadeIn{from{opacity:0; transform:translateY(4px);} to{opacity:1; transform:translateY(0);}}
+
+  .panel-head{margin-bottom:22px;}
+  .panel-head h2{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:26px;
+    color:var(--parchment);
+    margin:0 0 6px;
+  }
+  .panel-head p{
+    color:var(--gold-soft);
+    margin:0;
+    font-size:14px;
+    max-width:640px;
+    line-height:1.5;
+  }
+
+  .card{
+    background:var(--parchment);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:20px 22px;
+    box-shadow:var(--shadow);
+  }
+  .card h3{
+    font-family:'Fraunces',serif;
+    font-size:16px;
+    font-weight:600;
+    margin:0 0 14px;
+    color:var(--ink);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .card h3 .dot{width:8px;height:8px;border-radius:50%;background:var(--gold);display:inline-block;}
+
+  .grid-2{display:grid; grid-template-columns:1fr 1fr; gap:18px;}
+  .grid-3{display:grid; grid-template-columns:repeat(3,1fr); gap:18px;}
+  @media (max-width:880px){ .grid-2,.grid-3{grid-template-columns:1fr;} }
+
+  .field{margin-bottom:13px;}
+  .field:last-child{margin-bottom:0;}
+  .field label{
+    display:flex;
+    justify-content:space-between;
+    font-size:12.5px;
+    color:var(--muted);
+    margin-bottom:5px;
+    font-weight:500;
+  }
+  .field label .val{
+    font-family:'IBM Plex Mono',monospace;
+    color:var(--ink);
+    font-weight:600;
+  }
+  .field input[type="number"], .field input[type="text"]{
+    width:100%;
+    padding:9px 10px;
+    border:1.5px solid var(--gold);
+    border-radius:7px;
+    background:#fff;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:14px;
+    color:var(--ink);
+  }
+  .field input[type="number"]:focus, .field input[type="text"]:focus{
+    outline:2px solid var(--gold-soft);
+    outline-offset:1px;
+  }
+  .field input[type="range"]{
+    width:100%;
+    margin-top:6px;
+    accent-color:var(--gold);
+  }
+  .field.computed{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    padding:8px 0;
+    border-bottom:1px dashed var(--line);
+    font-size:13px;
+  }
+  .field.computed:last-child{border-bottom:none;}
+  .field.computed .lbl{color:var(--muted);}
+  .field.computed .num{font-family:'IBM Plex Mono',monospace; font-weight:600; color:var(--ink);}
+
+  .stack{display:flex; flex-direction:column; gap:18px;}
+
+  /* ---------- Start here ---------- */
+  .steps{list-style:none; margin:0; padding:0; counter-reset:step;}
+  .steps li{
+    counter-increment:step;
+    position:relative;
+    padding:10px 0 10px 38px;
+    border-bottom:1px solid var(--line);
+    font-size:14px;
+    line-height:1.5;
+  }
+  .steps li:last-child{border-bottom:none;}
+  .steps li::before{
+    content:counter(step);
+    position:absolute; left:0; top:8px;
+    width:24px; height:24px;
+    border-radius:50%;
+    background:var(--ink);
+    color:var(--gold-soft);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .legend{display:flex; flex-direction:column; gap:10px;}
+  .legend-row{display:flex; align-items:center; gap:12px; font-size:13.5px;}
+  .swatch{width:30px; height:18px; border-radius:5px; flex-shrink:0; border:1px solid var(--line);}
+  .sw-gold{background:#fff; border:2px solid var(--gold);}
+  .sw-parchment{background:var(--parchment-2);}
+  .sw-sage{background:var(--sage-bg); border-color:var(--sage-line);}
+  .sw-rust{background:var(--rust-bg); border-color:var(--rust-line);}
+
+  /* ---------- Dashboard ---------- */
+  .dash-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:16px;}
+  @media (max-width:980px){.dash-grid{grid-template-columns:repeat(2,1fr);}}
+  @media (max-width:560px){.dash-grid{grid-template-columns:1fr;}}
+  .stat-card{
+    background:var(--parchment);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:16px 16px 14px;
+    box-shadow:var(--shadow);
+  }
+  .stat-card.pos{background:var(--sage-bg); border-color:var(--sage-line);}
+  .stat-card.neg{background:var(--rust-bg); border-color:var(--rust-line);}
+  .stat-label{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:10.5px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:var(--muted);
+    margin-bottom:8px;
+  }
+  .stat-value{
+    font-family:'Fraunces',serif;
+    font-size:22px;
+    font-weight:600;
+    color:var(--ink);
+    word-break:break-word;
+  }
+  .stat-sub{font-size:11.5px; color:var(--muted); margin-top:4px;}
+  .tip-banner{
+    margin-top:18px;
+    background:rgba(245,238,221,0.9);
+    border:1px dashed var(--gold);
+    border-radius:10px;
+    padding:14px 16px;
+    font-size:13.5px;
+    color:var(--ink-2);
+    line-height:1.5;
+  }
+  .tip-banner b{color:var(--ink);}
+
+  /* ---------- Projection ---------- */
+  .chart-wrap{
+    background:var(--parchment);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:18px 18px 8px;
+    box-shadow:var(--shadow);
+    margin-bottom:18px;
+  }
+  .chart-wrap h3{font-family:'Fraunces',serif; font-size:15px; margin:0 0 10px; color:var(--ink);}
+  .chart-box{position:relative; height:280px;}
+  .chart-legend{display:flex; gap:18px; margin-top:8px; flex-wrap:wrap;}
+  .chart-legend span{display:flex; align-items:center; gap:6px; font-size:12px; color:var(--muted);}
+  .chart-legend i{width:14px; height:4px; border-radius:2px; display:inline-block;}
+
+  .table-card{
+    background:var(--parchment);
+    border:1px solid var(--line);
+    border-radius:14px;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+  .table-toolbar{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:14px 18px; border-bottom:1px solid var(--line);
+    flex-wrap:wrap; gap:10px;
+  }
+  .table-toolbar h3{font-family:'Fraunces',serif; font-size:15px; margin:0; color:var(--ink);}
+  .btn{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    background:var(--ink);
+    color:var(--gold-soft);
+    border:none;
+    padding:8px 14px;
+    border-radius:7px;
+    cursor:pointer;
+    letter-spacing:0.03em;
+  }
+  .btn:hover{background:var(--ink-3);}
+  .table-scroll{max-height:480px; overflow:auto;}
+  table{width:100%; border-collapse:collapse; font-size:12.5px;}
+  thead th{
+    position:sticky; top:0;
+    background:var(--ink);
+    color:var(--gold-soft);
+    font-family:'IBM Plex Mono',monospace;
+    font-weight:500;
+    font-size:11px;
+    letter-spacing:0.03em;
+    text-transform:uppercase;
+    padding:10px 10px;
+    text-align:right;
+    white-space:nowrap;
+  }
+  thead th:first-child, thead th:nth-child(2), thead th:nth-child(3){text-align:left;}
+  tbody td{
+    padding:7px 10px;
+    text-align:right;
+    font-family:'IBM Plex Mono',monospace;
+    white-space:nowrap;
+    border-bottom:1px solid var(--line);
+  }
+  tbody td:first-child, tbody td:nth-child(2), tbody td:nth-child(3){text-align:left; font-family:'Inter',sans-serif;}
+  tbody tr:nth-child(even){background:rgba(216,203,160,0.25);}
+  tbody tr.retired-row{background:rgba(168,82,58,0.07);}
+  tbody tr.transition-row td{border-top:2px solid var(--gold);}
+  .stage-pill{
+    font-size:10.5px;
+    padding:2px 8px;
+    border-radius:20px;
+    font-family:'IBM Plex Mono',monospace;
+  }
+  .stage-Working{background:var(--sage-bg); color:var(--sage); border:1px solid var(--sage-line);}
+  .stage-Retired{background:var(--rust-bg); color:var(--rust); border:1px solid var(--rust-line);}
+  .shortfall-pos{color:var(--rust); font-weight:600;}
+
+  .warning{
+    background:var(--rust-bg);
+    border:1px solid var(--rust-line);
+    color:var(--rust);
+    padding:14px 16px;
+    border-radius:10px;
+    font-size:13.5px;
+    margin-bottom:18px;
+  }
+
+  /* ---------- Sheet tabs (signature element) ---------- */
+  nav.sheet-tabs{
+    display:flex;
+    gap:4px;
+    padding:0 24px;
+    background:var(--ink);
+    border-top:1px solid rgba(196,154,60,0.3);
+    overflow-x:auto;
+  }
+  .sheet-tab{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12.5px;
+    letter-spacing:0.02em;
+    background:var(--ink-2);
+    color:var(--gold-soft);
+    border:none;
+    border-top:1px solid rgba(196,154,60,0.25);
+    border-left:1px solid rgba(196,154,60,0.15);
+    border-right:1px solid rgba(196,154,60,0.15);
+    padding:11px 20px 9px;
+    cursor:pointer;
+    border-radius:8px 8px 0 0;
+    position:relative;
+    top:1px;
+    transition:transform .15s ease, background .15s ease;
+    white-space:nowrap;
+  }
+  .sheet-tab:hover{background:var(--ink-3);}
+  .sheet-tab.active{
+    background:var(--parchment);
+    color:var(--ink);
+    font-weight:600;
+    transform:translateY(-3px);
+    box-shadow:0 -4px 10px rgba(0,0,0,0.25);
+  }
+  .sheet-tab:focus-visible{outline:2px solid var(--gold-soft); outline-offset:2px;}
+
+  @media (max-width:600px){
+    .topbar{padding:18px 18px 14px;}
+    main.content{padding:20px 16px 28px;}
+    nav.sheet-tabs{padding:0 8px;}
+    .sheet-tab{padding:10px 13px 8px; font-size:11.5px;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div>
+      <span class="brand-eyebrow">Workbook → Web App</span>
+      <h1>Retirement Planning Worksheet</h1>
+    </div>
+    <div class="participant">
+      <label for="name">Participant</label>
+      <input id="name" type="text" value="Your name">
+    </div>
+  </header>
+
+  <main class="content">
+
+    <!-- START HERE -->
+    <section class="tab-panel active" data-panel="start">
+      <div class="panel-head">
+        <h2>Start here</h2>
+        <p>A user-friendly retirement planning model for workshop participants. Move through the tabs below the same way you'd move through sheets in the original workbook.</p>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3><span class="dot"></span>How to use</h3>
+          <ol class="steps">
+            <li>Open the <b>Inputs</b> tab and enter your assets, liabilities, annual income and annual expenses.</li>
+            <li>Update assumptions such as inflation, investment returns, retirement age and lifespan.</li>
+            <li>Review yearly cash flows and net worth on the <b>Projection</b> tab.</li>
+            <li>Use the <b>Dashboard</b> for retirement readiness, funding gap and at-a-glance charts.</li>
+            <li>Change any number and everything recalculates instantly &mdash; use it to test "what if" scenarios.</li>
+          </ol>
+        </div>
+        <div class="card">
+          <h3><span class="dot"></span>How to read this app</h3>
+          <div class="legend">
+            <div class="legend-row"><span class="swatch sw-gold"></span> Gold-bordered fields &mdash; your inputs, edit freely</div>
+            <div class="legend-row"><span class="swatch sw-parchment"></span> Parchment panels &mdash; calculated results</div>
+            <div class="legend-row"><span class="swatch sw-sage"></span> Sage cards &mdash; positive retirement indicators</div>
+            <div class="legend-row"><span class="swatch sw-rust"></span> Rust cards &mdash; a funding gap or shortfall to address</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- INPUTS -->
+    <section class="tab-panel" data-panel="inputs">
+      <div class="panel-head">
+        <h2>Inputs &amp; assumptions</h2>
+        <p>Edit any gold-bordered field. Totals and ratios below recalculate immediately.</p>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:18px;">
+        <div class="card">
+          <h3><span class="dot"></span>Personal profile</h3>
+          <div class="field">
+            <label>Current age <span class="val" id="lbl-currentAge">35</span></label>
+            <input type="range" id="currentAge-r" min="18" max="80" step="1" value="35">
+            <input type="number" id="currentAge" min="18" max="100" value="35">
+          </div>
+          <div class="field">
+            <label>Retirement age <span class="val" id="lbl-retirementAge">60</span></label>
+            <input type="range" id="retirementAge-r" min="40" max="80" step="1" value="60">
+            <input type="number" id="retirementAge" min="40" max="100" value="60">
+          </div>
+          <div class="field">
+            <label>Expected lifespan <span class="val" id="lbl-lifespan">90</span></label>
+            <input type="range" id="lifespan-r" min="60" max="110" step="1" value="90">
+            <input type="number" id="lifespan" min="60" max="120" value="90">
+          </div>
+        </div>
+
+        <div class="card">
+          <h3><span class="dot"></span>Retirement assumptions</h3>
+          <div class="field">
+            <label>Inflation rate <span class="val" id="lbl-inflation">3.0%</span></label>
+            <input type="range" id="inflation-r" min="0" max="10" step="0.1" value="3">
+            <input type="number" id="inflation" min="0" max="20" step="0.1" value="3">
+          </div>
+          <div class="field">
+            <label>Salary growth rate <span class="val" id="lbl-salaryGrowth">4.0%</span></label>
+            <input type="range" id="salaryGrowth-r" min="0" max="10" step="0.1" value="4">
+            <input type="number" id="salaryGrowth" min="0" max="20" step="0.1" value="4">
+          </div>
+          <div class="field">
+            <label>Pre-retirement return <span class="val" id="lbl-preReturn">6.0%</span></label>
+            <input type="range" id="preReturn-r" min="0" max="15" step="0.1" value="6">
+            <input type="number" id="preReturn" min="0" max="30" step="0.1" value="6">
+          </div>
+          <div class="field">
+            <label>Post-retirement return <span class="val" id="lbl-postReturn">4.0%</span></label>
+            <input type="range" id="postReturn-r" min="0" max="15" step="0.1" value="4">
+            <input type="number" id="postReturn" min="0" max="30" step="0.1" value="4">
+          </div>
+          <div class="field">
+            <label>Retirement income (Year 1, RM)</label>
+            <input type="number" id="retIncomeY1" min="0" step="500" value="30000">
+          </div>
+          <div class="field">
+            <label>Retirement income growth <span class="val" id="lbl-retIncomeGrowth">2.0%</span></label>
+            <input type="range" id="retIncomeGrowth-r" min="0" max="10" step="0.1" value="2">
+            <input type="number" id="retIncomeGrowth" min="0" max="20" step="0.1" value="2">
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:18px;">
+        <div class="card">
+          <h3><span class="dot"></span>Current assets</h3>
+          <div class="field"><label>Cash &amp; deposits (RM)</label><input type="number" id="cash" min="0" step="1000" value="20000"></div>
+          <div class="field"><label>EPF / retirement savings (RM)</label><input type="number" id="epf" min="0" step="1000" value="150000"></div>
+          <div class="field"><label>Investments (RM)</label><input type="number" id="investments" min="0" step="1000" value="80000"></div>
+          <div class="field"><label>Property / real estate (RM)</label><input type="number" id="property" min="0" step="1000" value="250000"></div>
+          <div class="field"><label>Business / other assets (RM)</label><input type="number" id="otherAssets" min="0" step="1000" value="0"></div>
+        </div>
+        <div class="card">
+          <h3><span class="dot"></span>Current liabilities</h3>
+          <div class="field"><label>Mortgage (RM)</label><input type="number" id="mortgage" min="0" step="1000" value="180000"></div>
+          <div class="field"><label>Car loan (RM)</label><input type="number" id="carLoan" min="0" step="500" value="20000"></div>
+          <div class="field"><label>Personal loan (RM)</label><input type="number" id="personalLoan" min="0" step="500" value="0"></div>
+          <div class="field"><label>Credit card (RM)</label><input type="number" id="creditCard" min="0" step="100" value="2000"></div>
+          <div class="field"><label>Other liabilities (RM)</label><input type="number" id="otherLiabilities" min="0" step="500" value="0"></div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3><span class="dot"></span>Annual cash flow</h3>
+          <div class="field"><label>Annual employment income (RM)</label><input type="number" id="employmentIncome" min="0" step="1000" value="90000"></div>
+          <div class="field"><label>Annual other income (RM)</label><input type="number" id="otherIncome" min="0" step="500" value="5000"></div>
+          <div class="field"><label>Annual living + debt expenses (RM)</label><input type="number" id="livingExpenses" min="0" step="1000" value="60000"></div>
+        </div>
+        <div class="card">
+          <h3><span class="dot"></span>Quick summary</h3>
+          <div class="field computed"><span class="lbl">Total assets</span><span class="num" id="out-totalAssets">&mdash;</span></div>
+          <div class="field computed"><span class="lbl">Total liabilities</span><span class="num" id="out-totalLiabilities">&mdash;</span></div>
+          <div class="field computed"><span class="lbl">Starting net worth</span><span class="num" id="out-startingNetWorth">&mdash;</span></div>
+          <div class="field computed"><span class="lbl">Total annual income</span><span class="num" id="out-totalIncome">&mdash;</span></div>
+          <div class="field computed"><span class="lbl">Current annual savings</span><span class="num" id="out-currentSavings">&mdash;</span></div>
+          <div class="field computed"><span class="lbl">Current savings rate</span><span class="num" id="out-savingsRate">&mdash;</span></div>
+          <div class="field computed"><span class="lbl">Years to retirement</span><span class="num" id="out-yearsToRetirement">&mdash;</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJECTION -->
+    <section class="tab-panel" data-panel="projection">
+      <div class="panel-head">
+        <h2>Retirement projection</h2>
+        <p>Forecast from current age to expected lifespan. Net worth grows by investment return plus annual savings or withdrawal, year by year.</p>
+      </div>
+
+      <div id="proj-warning" class="warning" style="display:none;"></div>
+
+      <div class="chart-wrap">
+        <h3>Net worth over time</h3>
+        <div class="chart-box"><canvas id="chart-networth"></canvas></div>
+        <div class="chart-legend">
+          <span><i style="background:var(--sage)"></i>Working years</span>
+          <span><i style="background:var(--rust)"></i>Retired years</span>
+        </div>
+      </div>
+
+      <div class="chart-wrap">
+        <h3>Total income vs. total expenses</h3>
+        <div class="chart-box"><canvas id="chart-incexp"></canvas></div>
+        <div class="chart-legend">
+          <span><i style="background:#2E6B8A"></i>Total income</span>
+          <span><i style="background:#C46A3E"></i>Expenses</span>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-toolbar">
+          <h3>Year-by-year detail</h3>
+          <button class="btn" id="btn-export">Export CSV</button>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Year</th><th>Age</th><th>Stage</th>
+                <th>Start net worth</th><th>Employment income</th><th>Retirement income</th>
+                <th>Total income</th><th>Expenses</th><th>Net savings / (withdrawal)</th>
+                <th>Return rate</th><th>Investment return</th><th>End net worth</th>
+                <th>Shortfall</th><th>PV of shortfall</th>
+              </tr>
+            </thead>
+            <tbody id="proj-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD -->
+    <section class="tab-panel" data-panel="dashboard">
+      <div class="panel-head">
+        <h2>Retirement dashboard</h2>
+        <p>High-level retirement readiness summary, derived entirely from the Inputs and Projection tabs.</p>
+      </div>
+
+      <div class="dash-grid">
+        <div class="stat-card">
+          <div class="stat-label">Starting net worth</div>
+          <div class="stat-value" id="d-startingNetWorth">&mdash;</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Annual savings today</div>
+          <div class="stat-value" id="d-annualSavings">&mdash;</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Years to retirement</div>
+          <div class="stat-value" id="d-yearsToRet">&mdash;</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Net worth @ retirement</div>
+          <div class="stat-value" id="d-netWorthAtRet">&mdash;</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-label">Retirement expenses (Yr 1)</div>
+          <div class="stat-value" id="d-expY1">&mdash;</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Retirement income (Yr 1)</div>
+          <div class="stat-value" id="d-incY1">&mdash;</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Required retirement fund</div>
+          <div class="stat-value" id="d-requiredFund">&mdash;</div>
+          <div class="stat-sub">PV of every future year's shortfall</div>
+        </div>
+        <div class="stat-card" id="card-surplusGap">
+          <div class="stat-label">Surplus / (Gap)</div>
+          <div class="stat-value" id="d-surplusGap">&mdash;</div>
+        </div>
+
+        <div class="stat-card" id="card-fundingRatio">
+          <div class="stat-label">Funding ratio</div>
+          <div class="stat-value" id="d-fundingRatio">&mdash;</div>
+        </div>
+        <div class="stat-card" id="card-firstYearShortfall">
+          <div class="stat-label">First-year shortfall</div>
+          <div class="stat-value" id="d-firstYearShortfall">&mdash;</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">End-of-plan net worth</div>
+          <div class="stat-value" id="d-endNetWorth">&mdash;</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Real return (retirement)</div>
+          <div class="stat-value" id="d-realReturn">&mdash;</div>
+        </div>
+      </div>
+
+      <div class="tip-banner">
+        <b>Tip:</b> if the funding gap is negative, try testing different savings levels, retirement ages, investment returns, lifespan assumptions or retirement income on the Inputs tab &mdash; the dashboard updates instantly.
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="sheet-tabs">
+    <button class="sheet-tab active" data-target="start">Start_Here</button>
+    <button class="sheet-tab" data-target="inputs">Inputs</button>
+    <button class="sheet-tab" data-target="projection">Projection</button>
+    <button class="sheet-tab" data-target="dashboard">Dashboard</button>
+  </nav>
+</div>
+
+<script>
+/* ---------------- Tab switching ---------------- */
+const tabs = document.querySelectorAll('.sheet-tab');
+const panels = document.querySelectorAll('.tab-panel');
+tabs.forEach(tab=>{
+  tab.addEventListener('click', ()=>{
+    tabs.forEach(t=>t.classList.remove('active'));
+    panels.forEach(p=>p.classList.remove('active'));
+    tab.classList.add('active');
+    document.querySelector('.tab-panel[data-panel="'+tab.dataset.target+'"]').classList.add('active');
+  });
+});
+
+/* ---------------- Helpers ---------------- */
+function fmtRM(v){
+  if(v===null||v===undefined||isNaN(v)) return '—';
+  const neg = v < -0.5;
+  const r = Math.round(Math.abs(v));
+  return (neg?'(RM ':'RM ') + r.toLocaleString('en-MY') + (neg?')':'');
+}
+function fmtPct(v, d=1){
+  if(v===null||v===undefined||isNaN(v)) return '—';
+  return (v*100).toFixed(d) + '%';
+}
+
+/* ---------------- Slider <-> number binding ---------------- */
+function bindPair(id){
+  const num = document.getElementById(id);
+  const range = document.getElementById(id+'-r');
+  if(!range) return;
+  num.addEventListener('input', ()=>{ range.value = num.value; recalcAll(); });
+  range.addEventListener('input', ()=>{ num.value = range.value; recalcAll(); });
+}
+['currentAge','retirementAge','lifespan','inflation','salaryGrowth','preReturn','postReturn','retIncomeGrowth'].forEach(bindPair);
+
+const plainIds = ['cash','epf','investments','property','otherAssets',
+  'mortgage','carLoan','personalLoan','creditCard','otherLiabilities',
+  'employmentIncome','otherIncome','livingExpenses','retIncomeY1'];
+plainIds.forEach(id=>{
+  document.getElementById(id).addEventListener('input', recalcAll);
+});
+document.getElementById('name').addEventListener('input', ()=>{});
+
+/* ---------------- Read inputs ---------------- */
+function val(id){ return parseFloat(document.getElementById(id).value) || 0; }
+
+function readInputs(){
+  const currentAge = val('currentAge');
+  const retirementAge = val('retirementAge');
+  const lifespan = val('lifespan');
+
+  const cash = val('cash'), epf = val('epf'), investments = val('investments'),
+        property = val('property'), otherAssets = val('otherAssets');
+  const totalAssets = cash+epf+investments+property+otherAssets;
+
+  const mortgage = val('mortgage'), carLoan = val('carLoan'), personalLoan = val('personalLoan'),
+        creditCard = val('creditCard'), otherLiabilities = val('otherLiabilities');
+  const totalLiabilities = mortgage+carLoan+personalLoan+creditCard+otherLiabilities;
+
+  const employmentIncome = val('employmentIncome'), otherIncome = val('otherIncome');
+  const totalIncome = employmentIncome + otherIncome;
+  const livingExpenses = val('livingExpenses');
+  const currentSavings = totalIncome - livingExpenses;
+  const startingNetWorth = totalAssets - totalLiabilities;
+  const savingsRate = totalIncome===0 ? 0 : currentSavings/totalIncome;
+  const yearsToRetirement = retirementAge - currentAge;
+
+  const inflation = val('inflation')/100;
+  const salaryGrowth = val('salaryGrowth')/100;
+  const preReturn = val('preReturn')/100;
+  const postReturn = val('postReturn')/100;
+  const retIncomeY1 = val('retIncomeY1');
+  const retIncomeGrowth = val('retIncomeGrowth')/100;
+
+  return {currentAge,retirementAge,lifespan,totalAssets,totalLiabilities,
+    totalIncome,livingExpenses,currentSavings,startingNetWorth,savingsRate,yearsToRetirement,
+    inflation,salaryGrowth,preReturn,postReturn,retIncomeY1,retIncomeGrowth};
+}
+
+/* ---------------- Projection engine (mirrors the Projection sheet) ---------------- */
+function computeProjection(inp){
+  const rows = [];
+  if(inp.lifespan < inp.currentAge) return rows;
+  const maxYears = inp.lifespan - inp.currentAge;
+  let prevF=0, prevG=0, prevI=0, prevM=0;
+  for(let t=0;t<=maxYears;t++){
+    const age = inp.currentAge + t;
+    const stage = age < inp.retirementAge ? 'Working' : 'Retired';
+    const E = (t===0) ? inp.startingNetWorth : prevM;
+
+    let F;
+    if(stage==='Working'){ F = (t===0) ? inp.totalIncome : prevF*(1+inp.salaryGrowth); }
+    else { F = 0; }
+
+    let G;
+    if(stage==='Retired'){
+      if(t===0){ G = inp.retIncomeY1; }
+      else { G = (prevG===0) ? inp.retIncomeY1 : prevG*(1+inp.retIncomeGrowth); }
+    } else { G = 0; }
+
+    const H = F+G;
+    const I = (t===0) ? inp.livingExpenses : prevI*(1+inp.inflation);
+    const J = H-I;
+    const K = stage==='Working' ? inp.preReturn : inp.postReturn;
+    const L = E*K;
+    const M = E+J+L;
+    const N = stage==='Retired' ? Math.max(I-H,0) : 0;
+    const O = stage==='Retired' ? N/Math.pow(1+inp.postReturn, age-inp.retirementAge) : 0;
+
+    rows.push({t,age,stage,E,F,G,H,I,J,K,L,M,N,O});
+    prevF=F; prevG=G; prevI=I; prevM=M;
+  }
+  return rows;
+}
+
+/* ---------------- Dashboard engine (mirrors the Dashboard sheet) ---------------- */
+function computeDashboard(inp, rows){
+  const atRet = rows.find(r=>r.age===inp.retirementAge) || rows[0];
+  const atLife = rows.find(r=>r.age===inp.lifespan) || rows[rows.length-1];
+  const netWorthAtRet = atRet ? atRet.E : 0;
+  const expY1 = atRet ? atRet.I : 0;
+  const incY1 = atRet ? atRet.H : 0;
+  const requiredFund = rows.reduce((s,r)=>s+r.O,0);
+  const surplusGap = netWorthAtRet - requiredFund;
+  const fundingRatio = requiredFund===0 ? 0 : netWorthAtRet/requiredFund;
+  const firstYearShortfall = Math.max(expY1-incY1,0);
+  const endNetWorth = atLife ? atLife.M : 0;
+  const realReturn = (1+inp.postReturn)/(1+inp.inflation)-1;
+  return {netWorthAtRet,expY1,incY1,requiredFund,surplusGap,fundingRatio,firstYearShortfall,endNetWorth,realReturn};
+}
+
+/* ---------------- Charts ---------------- */
+let chartNW=null, chartIE=null;
+function buildCharts(rows){
+  if(typeof Chart === 'undefined'){
+    document.querySelectorAll('.chart-box').forEach(el=>{
+      el.innerHTML = '<p style="padding:20px;color:#6B6354;font-size:13px;">Chart library failed to load — figures are still available in the table below.</p>';
+    });
+    return;
+  }
+  const labels = rows.map(r=>r.age);
+  const sageColor = '#4F7A55', rustColor = '#A8523A';
+
+  const nwData = rows.map(r=>r.M);
+  const ctx1 = document.getElementById('chart-networth').getContext('2d');
+  if(chartNW) chartNW.destroy();
+  chartNW = new Chart(ctx1, {
+    type:'line',
+    data:{ labels, datasets:[{
+      label:'End net worth',
+      data:nwData,
+      borderWidth:2.5,
+      pointRadius:0,
+      tension:0.15,
+      fill:true,
+      backgroundColor:'rgba(196,154,60,0.10)',
+      segment:{
+        borderColor: ctx => rows[ctx.p1DataIndex] && rows[ctx.p1DataIndex].stage==='Retired' ? rustColor : sageColor
+      }
+    }]},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:(c)=>fmtRM(c.parsed.y) } } },
+      scales:{
+        x:{ title:{display:true,text:'Age'}, grid:{color:'rgba(33,29,26,0.06)'} },
+        y:{ ticks:{ callback:(v)=>fmtRM(v) }, grid:{color:'rgba(33,29,26,0.08)'} }
+      }
+    }
+  });
+
+  const ctx2 = document.getElementById('chart-incexp').getContext('2d');
+  if(chartIE) chartIE.destroy();
+  chartIE = new Chart(ctx2, {
+    type:'line',
+    data:{ labels, datasets:[
+      {label:'Total income', data:rows.map(r=>r.H), borderColor:'#2E6B8A', backgroundColor:'rgba(46,107,138,0.08)', borderWidth:2, pointRadius:0, tension:0.15, fill:false},
+      {label:'Expenses', data:rows.map(r=>r.I), borderColor:'#C46A3E', backgroundColor:'rgba(196,106,62,0.08)', borderWidth:2, pointRadius:0, tension:0.15, fill:false}
+    ]},
+    options:{
+      responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:(c)=>c.dataset.label+': '+fmtRM(c.parsed.y) } } },
+      scales:{
+        x:{ title:{display:true,text:'Age'}, grid:{color:'rgba(33,29,26,0.06)'} },
+        y:{ ticks:{ callback:(v)=>fmtRM(v) }, grid:{color:'rgba(33,29,26,0.08)'} }
+      }
+    }
+  });
+}
+
+/* ---------------- Table render ---------------- */
+function renderTable(rows, inp){
+  const tbody = document.getElementById('proj-tbody');
+  let html = '';
+  rows.forEach((r,idx)=>{
+    const isTransition = idx>0 && rows[idx-1].stage==='Working' && r.stage==='Retired';
+    html += '<tr class="'+(r.stage==='Retired'?'retired-row ':'')+(isTransition?'transition-row':'')+'">'
+      + '<td>'+r.t+'</td>'
+      + '<td>'+r.age+'</td>'
+      + '<td><span class="stage-pill stage-'+r.stage+'">'+r.stage+'</span></td>'
+      + '<td>'+fmtRM(r.E)+'</td>'
+      + '<td>'+fmtRM(r.F)+'</td>'
+      + '<td>'+fmtRM(r.G)+'</td>'
+      + '<td>'+fmtRM(r.H)+'</td>'
+      + '<td>'+fmtRM(r.I)+'</td>'
+      + '<td>'+fmtRM(r.J)+'</td>'
+      + '<td>'+fmtPct(r.K)+'</td>'
+      + '<td>'+fmtRM(r.L)+'</td>'
+      + '<td>'+fmtRM(r.M)+'</td>'
+      + '<td class="'+(r.N>0?'shortfall-pos':'')+'">'+fmtRM(r.N)+'</td>'
+      + '<td>'+fmtRM(r.O)+'</td>'
+      + '</tr>';
+  });
+  tbody.innerHTML = html;
+}
+
+/* ---------------- Dashboard render ---------------- */
+function renderDashboard(inp, dash){
+  document.getElementById('d-startingNetWorth').textContent = fmtRM(inp.startingNetWorth);
+  document.getElementById('d-annualSavings').textContent = fmtRM(inp.currentSavings);
+  document.getElementById('d-yearsToRet').textContent = inp.yearsToRetirement;
+  document.getElementById('d-netWorthAtRet').textContent = fmtRM(dash.netWorthAtRet);
+  document.getElementById('d-expY1').textContent = fmtRM(dash.expY1);
+  document.getElementById('d-incY1').textContent = fmtRM(dash.incY1);
+  document.getElementById('d-requiredFund').textContent = fmtRM(dash.requiredFund);
+  document.getElementById('d-surplusGap').textContent = fmtRM(dash.surplusGap);
+  document.getElementById('d-fundingRatio').textContent = fmtPct(dash.fundingRatio,0);
+  document.getElementById('d-firstYearShortfall').textContent = fmtRM(dash.firstYearShortfall);
+  document.getElementById('d-endNetWorth').textContent = fmtRM(dash.endNetWorth);
+  document.getElementById('d-realReturn').textContent = fmtPct(dash.realReturn,2);
+
+  const surplusCard = document.getElementById('card-surplusGap');
+  surplusCard.classList.remove('pos','neg');
+  surplusCard.classList.add(dash.surplusGap>=0?'pos':'neg');
+
+  const ratioCard = document.getElementById('card-fundingRatio');
+  ratioCard.classList.remove('pos','neg');
+  ratioCard.classList.add(dash.fundingRatio>=1?'pos':'neg');
+
+  const shortfallCard = document.getElementById('card-firstYearShortfall');
+  shortfallCard.classList.remove('pos','neg');
+  shortfallCard.classList.add(dash.firstYearShortfall>0?'neg':'pos');
+}
+
+/* ---------------- Inputs summary render ---------------- */
+function renderInputsSummary(inp){
+  document.getElementById('out-totalAssets').textContent = fmtRM(inp.totalAssets);
+  document.getElementById('out-totalLiabilities').textContent = fmtRM(inp.totalLiabilities);
+  document.getElementById('out-startingNetWorth').textContent = fmtRM(inp.startingNetWorth);
+  document.getElementById('out-totalIncome').textContent = fmtRM(inp.totalIncome);
+  document.getElementById('out-currentSavings').textContent = fmtRM(inp.currentSavings);
+  document.getElementById('out-savingsRate').textContent = fmtPct(inp.savingsRate);
+  document.getElementById('out-yearsToRetirement').textContent = inp.yearsToRetirement;
+
+  document.getElementById('lbl-currentAge').textContent = inp.currentAge;
+  document.getElementById('lbl-retirementAge').textContent = inp.retirementAge;
+  document.getElementById('lbl-lifespan').textContent = inp.lifespan;
+  document.getElementById('lbl-inflation').textContent = (inp.inflation*100).toFixed(1)+'%';
+  document.getElementById('lbl-salaryGrowth').textContent = (inp.salaryGrowth*100).toFixed(1)+'%';
+  document.getElementById('lbl-preReturn').textContent = (inp.preReturn*100).toFixed(1)+'%';
+  document.getElementById('lbl-postReturn').textContent = (inp.postReturn*100).toFixed(1)+'%';
+  document.getElementById('lbl-retIncomeGrowth').textContent = (inp.retIncomeGrowth*100).toFixed(1)+'%';
+}
+
+/* ---------------- CSV export ---------------- */
+document.getElementById('btn-export').addEventListener('click', ()=>{
+  const inp = readInputs();
+  const rows = computeProjection(inp);
+  const header = ['Year','Age','Stage','Start Net Worth','Employment Income','Retirement Income','Total Income','Expenses','Net Savings/(Withdrawal)','Return Rate','Investment Return','End Net Worth','Shortfall','PV of Shortfall'];
+  const lines = [header.join(',')];
+  rows.forEach(r=>{
+    lines.push([r.t,r.age,r.stage,r.E.toFixed(2),r.F.toFixed(2),r.G.toFixed(2),r.H.toFixed(2),r.I.toFixed(2),r.J.toFixed(2),r.K,r.L.toFixed(2),r.M.toFixed(2),r.N.toFixed(2),r.O.toFixed(2)].join(','));
+  });
+  const blob = new Blob([lines.join('\n')], {type:'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'retirement_projection.csv';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+});
+
+/* ---------------- Main recalc ---------------- */
+function recalcAll(){
+  const inp = readInputs();
+  renderInputsSummary(inp);
+
+  const warnBox = document.getElementById('proj-warning');
+  if(inp.lifespan < inp.currentAge){
+    warnBox.style.display='block';
+    warnBox.textContent = 'Expected lifespan is earlier than current age — adjust the Inputs tab to see a projection.';
+    document.getElementById('proj-tbody').innerHTML='';
+    return;
+  } else if (inp.retirementAge < inp.currentAge) {
+    warnBox.style.display='block';
+    warnBox.textContent = 'Retirement age is earlier than current age — the model assumes retirement happens in the future.';
+  } else {
+    warnBox.style.display='none';
+  }
+
+  const rows = computeProjection(inp);
+  const dash = computeDashboard(inp, rows);
+  renderTable(rows, inp);
+  buildCharts(rows);
+  renderDashboard(inp, dash);
+}
+
+recalcAll();
+</script>
+</body>
+</html>
